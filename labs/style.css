@@ -1066,6 +1066,26 @@ main section {
   font-weight: 600;
 }
 
+.float-window-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 5px;
+  width: 34px;
+  height: 30px;
+}
+
+.float-window-btn[hidden] {
+  display: none;
+}
+
+.pip-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
 /* ビュー配置スタイル */
 main.view-left {
   margin-left: 0;
