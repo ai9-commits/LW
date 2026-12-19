@@ -1015,17 +1015,26 @@ main section {
    ⑮ Timer View Switcher（左右寄せ・スリム表示）
 ========================= */
 .timer-title-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
   margin-top: 0;
   margin-bottom: 0.5em;
 }
 
 .timer-title-bar h1 {
+  grid-column: 1;
+  grid-row: 1;
   margin: 0;
+}
+
+.timer-display-controls {
+  grid-column: 2;
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .view-switcher {
@@ -1087,6 +1096,29 @@ main section {
 }
 
 /* ビュー配置スタイル */
+main.view-left .timer-title-bar,
+main.view-right .timer-title-bar {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 8px;
+}
+
+main.view-left .timer-title-bar h1,
+main.view-right .timer-title-bar h1 {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+main.view-left .timer-title-bar h1 {
+  justify-self: start;
+}
+
+main.view-left .timer-display-controls,
+main.view-right .timer-display-controls {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: center;
+}
+
 main.view-left {
   margin-left: 0;
   margin-right: auto;
@@ -1181,8 +1213,8 @@ main.view-left .compact-timer-item .icon-button {
 /* =========================
    Right View：右端に情報を集約
 ========================= */
-main.view-right .timer-title-bar {
-  flex-direction: row-reverse;
+main.view-right .timer-title-bar h1 {
+  justify-self: end;
 }
 
 main.view-right .page-description {

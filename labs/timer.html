@@ -35,17 +35,19 @@ fetch("header.html")
 
   <div class="timer-title-bar">
     <h1>Timer</h1>
-    <div class="view-switcher" role="group" aria-label="表示位置の切り替え">
-      <button type="button" class="view-btn" data-view="left" title="左端にスリム配置">◀ Left</button>
-      <button type="button" class="view-btn active" data-view="center" title="標準の中央配置">■ Center</button>
-      <button type="button" class="view-btn" data-view="right" title="右端にスリム配置">Right ▶</button>
+    <div class="timer-display-controls">
+      <button type="button" id="floatWindowBtn" class="float-window-btn" aria-label="フロート表示" title="フロート表示" hidden>
+        <svg class="pip-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="3" y="4" width="18" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <rect x="12" y="11" width="7" height="5" rx="0.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+      </button>
+      <div class="view-switcher" role="group" aria-label="表示位置の切り替え">
+        <button type="button" class="view-btn" data-view="left" title="左端にスリム配置">◀ Left</button>
+        <button type="button" class="view-btn active" data-view="center" title="標準の中央配置">■ Center</button>
+        <button type="button" class="view-btn" data-view="right" title="右端にスリム配置">Right ▶</button>
+      </div>
     </div>
-    <button type="button" id="floatWindowBtn" class="float-window-btn" aria-label="フロート表示" title="フロート表示" hidden>
-      <svg class="pip-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <rect x="3" y="4" width="18" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-        <rect x="12" y="11" width="7" height="5" rx="0.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6" />
-      </svg>
-    </button>
   </div>
 
   <p class="page-description">
@@ -1428,6 +1430,19 @@ function updateFloatingTimerWindow() {
     const clone = item.cloneNode(true);
     clone.querySelectorAll("button").forEach(button => button.remove());
     clone.classList.remove("timer-complete-notice", "timer-repeat-notice");
+
+    const deleteButton = pipDocument.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "float-delete-button";
+    deleteButton.textContent = "🗑";
+    deleteButton.setAttribute("aria-label", "タイマーを削除");
+    deleteButton.title = "タイマーを削除";
+    deleteButton.addEventListener("click", () => {
+      const timerId = Number(clone.getAttribute("data-timer-id"));
+      if (Number.isFinite(timerId)) removeTimer(timerId);
+    });
+    clone.appendChild(deleteButton);
+
     return clone;
   });
 
@@ -1464,11 +1479,13 @@ async function toggleFloatingTimerWindow() {
       body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); font: 14px system-ui, sans-serif; }
       h1 { margin: 0 0 10px; font-size: 16px; }
       ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-      .compact-timer-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label target" "remain remain"; gap: 4px 8px; padding: 9px; border: 1px solid var(--border); border-radius: 7px; background: var(--card); }
+      .compact-timer-item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "label target delete" "remain remain remain"; gap: 4px 8px; padding: 9px; border: 1px solid var(--border); border-radius: 7px; background: var(--card); }
       .repeat-timer-item { border-color: var(--timer-repeat-border); }
       .timer-label { grid-area: label; overflow-wrap: anywhere; font-weight: 600; }
       .timer-target { grid-area: target; color: var(--subtext); font-size: 12px; }
       .remain { grid-area: remain; font-variant-numeric: tabular-nums; }
+      .float-delete-button { grid-area: delete; align-self: start; margin: -5px -5px 0 0; padding: 2px 5px; border: 0; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+      .float-delete-button:hover { color: #dc2626; }
       #floatingTimerEmpty { color: var(--subtext); }
       #floatingTimerNotice { margin: 0 0 8px; padding: 9px; border: 1px solid transparent; border-radius: 7px; font-weight: 700; }
       #floatingTimerNotice.notice-standard { color: #7c2d12; background: #ffefc1; border-color: #e0a830; }
