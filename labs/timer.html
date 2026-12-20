@@ -1108,6 +1108,7 @@ function renderTimers() {
 
   saveTimers();
   updateFloatingTimerWindow();
+  renderMobilePipCanvas();
 }
 
 /* =========================
@@ -1329,8 +1330,14 @@ function onTick() {
     }, 100);
   }
 
+  completedNow.forEach(({ id, repeat }) => {
+    if (!repeat) mobilePipCompletedAt.set(id, now);
+  });
+
   updateFloatingTimerWindow();
+  renderMobilePipCanvas();
   showFloatingTimerNotice(completedNow);
+  showMobilePipNotice(completedNow);
 }
 
 /* =========================
@@ -1419,6 +1426,10 @@ function initViewMode() {
    PCフロート表示（Document Picture-in-Picture）
 ========================= */
 let floatingTimerWindow = null;
+let mobilePip = null;
+const mobilePipCompletedAt = new Map();
+let mobilePipNoticeTimeout = null;
+let mobilePipAnimationFrame = null;
 
 function updateFloatingTimerWindow() {
   if (!floatingTimerWindow || floatingTimerWindow.closed) return;
@@ -1448,6 +1459,241 @@ function updateFloatingTimerWindow() {
 
   pipList.replaceChildren(...clonedItems);
   pipDocument.getElementById("floatingTimerEmpty").hidden = clonedItems.length > 0;
+}
+
+function isMobileVideoPipOpen() {
+  if (!mobilePip) return false;
+
+  return document.pictureInPictureElement === mobilePip.video ||
+    mobilePip.video.webkitPresentationMode === "picture-in-picture";
+}
+
+function shortenCanvasText(context, text, maxWidth) {
+  const characters = Array.from(String(text));
+  let shortened = characters.join("");
+  while (characters.length > 1 && context.measureText(shortened).width > maxWidth) {
+    characters.pop();
+    shortened = characters.join("") + "…";
+  }
+  return shortened;
+}
+
+function renderMobilePipCanvas() {
+  if (!mobilePip) return;
+
+  const { canvas, context } = mobilePip;
+  const now = Date.now();
+  const darkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const colors = darkMode
+    ? { bg: "#121212", text: "#eeeeee", subtext: "#aaaaaa", card: "#1e1e1e", border: "#444444" }
+    : { bg: "#ffffff", text: "#222222", subtext: "#555555", card: "#f9f9f9", border: "#cccccc" };
+
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = colors.bg;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.textBaseline = "middle";
+  context.fillStyle = colors.text;
+  context.font = "600 26px system-ui, sans-serif";
+  context.fillText("DOUGU Timer", 20, 31);
+
+  let listTop = 58;
+  if (mobilePip.notice && now < mobilePip.notice.until) {
+    const notice = mobilePip.notice;
+    const isRepeat = notice.repeat;
+    context.fillStyle = isRepeat ? "#dbeafe" : "#ffefc1";
+    context.fillRect(16, 54, 608, 38);
+    context.strokeStyle = isRepeat ? "#3b82f6" : "#e0a830";
+    context.lineWidth = 2;
+    context.strokeRect(16, 54, 608, 38);
+    context.fillStyle = isRepeat ? "#1e40af" : "#7c2d12";
+    context.font = "600 17px system-ui, sans-serif";
+    context.fillText(shortenCanvasText(context, notice.message, 580), 28, 73);
+    listTop = 102;
+  }
+
+  const visibleTimers = timers
+    .filter(timer => {
+      if (timer.completed !== true) return true;
+      const completedAt = mobilePipCompletedAt.get(timer.id) ?? timer.target;
+      return now - completedAt <= 10000;
+    })
+    .sort((a, b) => a.target - b.target);
+
+  const rowHeight = 48;
+  const rowGap = 7;
+  const maxRows = Math.max(0, Math.floor((canvas.height - listTop - 10) / (rowHeight + rowGap)));
+  const shownTimers = visibleTimers.slice(0, maxRows);
+
+  if (shownTimers.length === 0) {
+    context.fillStyle = colors.subtext;
+    context.font = "16px system-ui, sans-serif";
+    context.fillText("タイマーはありません", 20, listTop + 22);
+  }
+
+  shownTimers.forEach((timer, index) => {
+    const y = listTop + index * (rowHeight + rowGap);
+    context.fillStyle = colors.card;
+    context.fillRect(16, y, 608, rowHeight);
+    context.strokeStyle = timer.repeat === true ? "#3b82f6" : colors.border;
+    context.lineWidth = timer.repeat === true ? 2 : 1;
+    context.strokeRect(16.5, y + 0.5, 607, rowHeight - 1);
+
+    const label = timer.labelType === "text"
+      ? `【${timer.labelText}】`
+      : timer.labelText;
+    const timerLabel = `${timer.repeat === true ? "🔁 " : ""}#${formatTimerId(timer.id)} ${label}`;
+    context.fillStyle = colors.text;
+    context.font = "600 17px system-ui, sans-serif";
+    context.fillText(shortenCanvasText(context, timerLabel, 410), 28, y + 15);
+
+    context.fillStyle = colors.subtext;
+    context.font = "14px system-ui, sans-serif";
+    context.textAlign = "right";
+    context.fillText(new Date(timer.target).toLocaleTimeString(), 610, y + 15);
+    context.textAlign = "left";
+
+    context.fillStyle = colors.text;
+    context.font = "600 16px system-ui, sans-serif";
+    const remainText = timer.completed === true || timer.target <= now
+      ? "(終了)"
+      : `(残り: ${formatTime(Math.floor((timer.target - now) / 1000))})`;
+    context.fillText(remainText, 28, y + 36);
+  });
+
+  const hiddenCount = visibleTimers.length - shownTimers.length;
+  if (hiddenCount > 0) {
+    context.fillStyle = colors.subtext;
+    context.font = "13px system-ui, sans-serif";
+    context.textAlign = "right";
+    context.fillText(`+${hiddenCount}`, 620, canvas.height - 8);
+    context.textAlign = "left";
+  }
+
+  if (mobilePip.notice && now < mobilePip.notice.until) {
+    const repeat = mobilePip.notice.repeat;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const pulse = prefersReducedMotion
+      ? 0.9
+      : 0.55 + Math.abs(Math.sin(now / 115)) * 0.4;
+    context.save();
+    context.globalAlpha = pulse;
+    context.strokeStyle = repeat ? "#3b82f6" : "#f59e0b";
+    context.lineWidth = 9;
+    context.shadowColor = repeat ? "#3b82f6" : "#f59e0b";
+    context.shadowBlur = 18;
+    context.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
+    context.restore();
+
+    if (isMobileVideoPipOpen() && !prefersReducedMotion && mobilePipAnimationFrame === null) {
+      mobilePipAnimationFrame = requestAnimationFrame(() => {
+        mobilePipAnimationFrame = null;
+        renderMobilePipCanvas();
+      });
+    }
+  }
+
+  for (const [id, completedAt] of mobilePipCompletedAt) {
+    if (now - completedAt > 10000) mobilePipCompletedAt.delete(id);
+  }
+}
+
+function showMobilePipNotice(completedTimers) {
+  if (!mobilePip || completedTimers.length === 0) return;
+
+  mobilePip.notice = {
+    message: completedTimers
+      .map(timer => `${timer.repeat ? "🔁" : "⏰"} #${formatTimerId(timer.id)} ${timer.label}`)
+      .join(" / "),
+    repeat: completedTimers.every(timer => timer.repeat),
+    until: Date.now() + 1800
+  };
+
+  clearTimeout(mobilePipNoticeTimeout);
+  renderMobilePipCanvas();
+  mobilePipNoticeTimeout = setTimeout(() => {
+    if (mobilePip) {
+      mobilePip.notice = null;
+      renderMobilePipCanvas();
+    }
+  }, 1800);
+}
+
+function initMobileVideoPip() {
+  const isMobilePlatform = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!isMobilePlatform || typeof HTMLCanvasElement.prototype.captureStream !== "function") {
+    return false;
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 640;
+  canvas.height = 360;
+  const context = canvas.getContext("2d");
+  const video = document.createElement("video");
+  const hasWebkitPipProbe = typeof video.webkitSupportsPresentationMode === "function";
+  const standardPip = document.pictureInPictureEnabled === true &&
+    typeof video.requestPictureInPicture === "function";
+  const webkitPip = hasWebkitPipProbe &&
+    video.webkitSupportsPresentationMode("picture-in-picture") &&
+    typeof video.webkitSetPresentationMode === "function";
+  if (!context || (hasWebkitPipProbe && !webkitPip) || (!hasWebkitPipProbe && !standardPip)) return false;
+
+  video.muted = true;
+  video.playsInline = true;
+  video.autoplay = true;
+  video.setAttribute("aria-hidden", "true");
+  video.tabIndex = -1;
+  video.style.cssText = "position:fixed;right:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;";
+
+  try {
+    mobilePip = { canvas, context, video, standardPip, notice: null };
+    renderMobilePipCanvas();
+    video.srcObject = canvas.captureStream(2);
+    document.body.appendChild(video);
+  } catch (error) {
+    mobilePip = null;
+    console.warn("モバイルPiPの準備に失敗しました:", error);
+    return false;
+  }
+
+  video.play().catch(() => {});
+  ["enterpictureinpicture", "leavepictureinpicture", "webkitpresentationmodechanged"].forEach(eventName => {
+    video.addEventListener(eventName, updateFloatingTimerButton);
+  });
+  return true;
+}
+
+async function toggleMobileVideoPip() {
+  if (!mobilePip) return;
+
+  try {
+    if (isMobileVideoPipOpen()) {
+      if (document.pictureInPictureElement === mobilePip.video && typeof document.exitPictureInPicture === "function") {
+        await document.exitPictureInPicture();
+      } else if (typeof mobilePip.video.webkitSetPresentationMode === "function") {
+        mobilePip.video.webkitSetPresentationMode("inline");
+      }
+      updateFloatingTimerButton();
+      return;
+    }
+
+    renderMobilePipCanvas();
+    const playback = mobilePip.video.play().catch(error => {
+      console.warn("PiP動画の再生を開始できませんでした:", error);
+    });
+
+    if (mobilePip.standardPip) {
+      await mobilePip.video.requestPictureInPicture();
+    } else {
+      mobilePip.video.webkitSetPresentationMode("picture-in-picture");
+    }
+
+    await playback;
+    updateFloatingTimerButton();
+  } catch (error) {
+    console.warn("モバイルPiPを開けませんでした:", error);
+    updateFloatingTimerButton();
+  }
 }
 
 async function toggleFloatingTimerWindow() {
@@ -1530,7 +1776,7 @@ function updateFloatingTimerButton() {
   const button = document.getElementById("floatWindowBtn");
   if (!button) return;
 
-  const isOpen = floatingTimerWindow && !floatingTimerWindow.closed;
+  const isOpen = (floatingTimerWindow && !floatingTimerWindow.closed) || isMobileVideoPipOpen();
   const label = isOpen ? "フロート表示を閉じる" : "フロート表示";
   button.setAttribute("aria-label", label);
   button.title = label;
@@ -1566,11 +1812,20 @@ function showFloatingTimerNotice(completedTimers) {
 
 function initFloatingTimerWindow() {
   const button = document.getElementById("floatWindowBtn");
-  if (!button || !window.documentPictureInPicture) return;
+  if (!button) return;
 
-  button.hidden = false;
-  updateFloatingTimerButton();
-  button.addEventListener("click", toggleFloatingTimerWindow);
+  if (window.documentPictureInPicture) {
+    button.hidden = false;
+    updateFloatingTimerButton();
+    button.addEventListener("click", toggleFloatingTimerWindow);
+    return;
+  }
+
+  if (initMobileVideoPip()) {
+    button.hidden = false;
+    updateFloatingTimerButton();
+    button.addEventListener("click", toggleMobileVideoPip);
+  }
 }
 
 /* =========================
