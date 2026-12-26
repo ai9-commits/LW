@@ -1493,22 +1493,22 @@ function renderMobilePipCanvas() {
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.textBaseline = "middle";
   context.fillStyle = colors.text;
-  context.font = "600 24px system-ui, sans-serif";
-  context.fillText("DOUGU Timer", 18, 30);
+  context.font = "600 30px system-ui, sans-serif";
+  context.fillText("DOUGU Timer", 18, 34);
 
-  let listTop = 58;
+  let listTop = 68;
   if (mobilePip.notice && now < mobilePip.notice.until) {
     const notice = mobilePip.notice;
     const isRepeat = notice.repeat;
     context.fillStyle = isRepeat ? "#dbeafe" : "#ffefc1";
-    context.fillRect(12, 54, 336, 42);
+    context.fillRect(12, 58, 336, 54);
     context.strokeStyle = isRepeat ? "#3b82f6" : "#e0a830";
     context.lineWidth = 2;
-    context.strokeRect(12, 54, 336, 42);
+    context.strokeRect(12, 58, 336, 54);
     context.fillStyle = isRepeat ? "#1e40af" : "#7c2d12";
-    context.font = "600 15px system-ui, sans-serif";
-    context.fillText(shortenCanvasText(context, notice.message, 310), 22, 75);
-    listTop = 106;
+    context.font = "600 20px system-ui, sans-serif";
+    context.fillText(shortenCanvasText(context, notice.message, 310), 22, 85);
+    listTop = 124;
   }
 
   const visibleTimers = timers
@@ -1519,15 +1519,15 @@ function renderMobilePipCanvas() {
     })
     .sort((a, b) => a.target - b.target);
 
-  const rowHeight = 64;
-  const rowGap = 8;
+  const rowHeight = 88;
+  const rowGap = 10;
   const maxRows = Math.max(0, Math.floor((canvas.height - listTop - 10 + rowGap) / (rowHeight + rowGap)));
   const shownTimers = visibleTimers.slice(0, maxRows);
 
   if (shownTimers.length === 0) {
     context.fillStyle = colors.subtext;
-    context.font = "16px system-ui, sans-serif";
-    context.fillText("タイマーはありません", 18, listTop + 24);
+    context.font = "22px system-ui, sans-serif";
+    context.fillText("タイマーはありません", 18, listTop + 30);
   }
 
   shownTimers.forEach((timer, index) => {
@@ -1543,27 +1543,27 @@ function renderMobilePipCanvas() {
       : timer.labelText;
     const timerLabel = `${timer.repeat === true ? "🔁 " : ""}#${formatTimerId(timer.id)} ${label}`;
     context.fillStyle = colors.text;
-    context.font = "600 16px system-ui, sans-serif";
-    context.fillText(shortenCanvasText(context, timerLabel, 210), 22, y + 18);
+    context.font = "600 23px system-ui, sans-serif";
+    context.fillText(shortenCanvasText(context, timerLabel, 210), 22, y + 27);
 
     context.fillStyle = colors.subtext;
-    context.font = "13px system-ui, sans-serif";
+    context.font = "17px system-ui, sans-serif";
     context.textAlign = "right";
-    context.fillText(shortenCanvasText(context, new Date(timer.target).toLocaleTimeString(), 104), 338, y + 18);
+    context.fillText(shortenCanvasText(context, new Date(timer.target).toLocaleTimeString(), 104), 338, y + 27);
     context.textAlign = "left";
 
     context.fillStyle = colors.text;
-    context.font = "600 16px system-ui, sans-serif";
+    context.font = "600 23px system-ui, sans-serif";
     const remainText = timer.completed === true || timer.target <= now
       ? "(終了)"
       : `(残り: ${formatTime(Math.floor((timer.target - now) / 1000))})`;
-    context.fillText(remainText, 22, y + 46);
+    context.fillText(remainText, 22, y + 65);
   });
 
   const hiddenCount = visibleTimers.length - shownTimers.length;
   if (hiddenCount > 0) {
     context.fillStyle = colors.subtext;
-    context.font = "13px system-ui, sans-serif";
+    context.font = "17px system-ui, sans-serif";
     context.textAlign = "right";
     context.fillText(`+${hiddenCount}`, 340, canvas.height - 8);
     context.textAlign = "left";
