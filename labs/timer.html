@@ -363,6 +363,18 @@ function getVolumeLevel() {
     : 0.05;
 }
 
+function getPipSoundLabel() {
+  return `♪ ${Math.round(getVolumeLevel() * 100)}%`;
+}
+
+function updatePipSoundLabel() {
+  if (floatingTimerWindow && !floatingTimerWindow.closed) {
+    const label = floatingTimerWindow.document.getElementById("floatingTimerSound");
+    if (label) label.textContent = getPipSoundLabel();
+  }
+  renderMobilePipCanvas();
+}
+
 function beepAt(startTime) {
 
   try {
@@ -538,6 +550,7 @@ document
 
       saveVolumeSetting();
       updateTestButtonState();
+      updatePipSoundLabel();
 
     });
 
@@ -1514,6 +1527,11 @@ function renderMobilePipCanvas() {
   context.fillStyle = colors.text;
   context.font = "600 30px system-ui, sans-serif";
   context.fillText("DOUGU Timer", 18, 34);
+  context.fillStyle = colors.subtext;
+  context.font = "600 18px system-ui, sans-serif";
+  context.textAlign = "right";
+  context.fillText(getPipSoundLabel(), 342, 34);
+  context.textAlign = "left";
 
   let listTop = 68;
   if (mobilePip.notice && now < mobilePip.notice.until) {
@@ -1751,7 +1769,8 @@ async function toggleFloatingTimerWindow() {
     pipStyle.textContent = `
       * { box-sizing: border-box; }
       body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); font: 14px system-ui, sans-serif; }
-      h1 { margin: 0 0 10px; font-size: 16px; }
+      h1 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 16px; }
+      #floatingTimerSound { color: var(--subtext); font-size: 12px; font-weight: 500; }
       ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
       .compact-timer-item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "label target delete" "remain remain remain"; gap: 4px 8px; padding: 9px; border: 1px solid var(--border); border-radius: 7px; background: var(--card); }
       .repeat-timer-item { border-color: var(--timer-repeat-border); }
@@ -1776,6 +1795,10 @@ async function toggleFloatingTimerWindow() {
 
     const heading = pipDocument.createElement("h1");
     heading.textContent = "DOUGU Timer";
+    const soundLabel = pipDocument.createElement("span");
+    soundLabel.id = "floatingTimerSound";
+    soundLabel.textContent = getPipSoundLabel();
+    heading.appendChild(soundLabel);
     const empty = pipDocument.createElement("p");
     empty.id = "floatingTimerEmpty";
     empty.textContent = "タイマーはありません";
