@@ -1630,13 +1630,10 @@ function initMobileVideoPip() {
   canvas.height = 360;
   const context = canvas.getContext("2d");
   const video = document.createElement("video");
-  const hasWebkitPipProbe = typeof video.webkitSupportsPresentationMode === "function";
   const standardPip = document.pictureInPictureEnabled === true &&
     typeof video.requestPictureInPicture === "function";
-  const webkitPip = hasWebkitPipProbe &&
-    video.webkitSupportsPresentationMode("picture-in-picture") &&
-    typeof video.webkitSetPresentationMode === "function";
-  if (!context || (hasWebkitPipProbe && !webkitPip) || (!hasWebkitPipProbe && !standardPip)) return false;
+  const webkitPip = typeof video.webkitSetPresentationMode === "function";
+  if (!context || (!standardPip && !webkitPip)) return false;
 
   video.muted = true;
   video.playsInline = true;
@@ -1685,6 +1682,10 @@ async function toggleMobileVideoPip() {
     if (mobilePip.standardPip) {
       await mobilePip.video.requestPictureInPicture();
     } else {
+      if (typeof mobilePip.video.webkitSupportsPresentationMode === "function" &&
+          !mobilePip.video.webkitSupportsPresentationMode("picture-in-picture")) {
+        throw new Error("この動画要素ではPiPを利用できません");
+      }
       mobilePip.video.webkitSetPresentationMode("picture-in-picture");
     }
 
