@@ -1493,22 +1493,22 @@ function renderMobilePipCanvas() {
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.textBaseline = "middle";
   context.fillStyle = colors.text;
-  context.font = "600 26px system-ui, sans-serif";
-  context.fillText("DOUGU Timer", 20, 31);
+  context.font = "600 24px system-ui, sans-serif";
+  context.fillText("DOUGU Timer", 18, 30);
 
   let listTop = 58;
   if (mobilePip.notice && now < mobilePip.notice.until) {
     const notice = mobilePip.notice;
     const isRepeat = notice.repeat;
     context.fillStyle = isRepeat ? "#dbeafe" : "#ffefc1";
-    context.fillRect(16, 54, 608, 38);
+    context.fillRect(12, 54, 336, 42);
     context.strokeStyle = isRepeat ? "#3b82f6" : "#e0a830";
     context.lineWidth = 2;
-    context.strokeRect(16, 54, 608, 38);
+    context.strokeRect(12, 54, 336, 42);
     context.fillStyle = isRepeat ? "#1e40af" : "#7c2d12";
-    context.font = "600 17px system-ui, sans-serif";
-    context.fillText(shortenCanvasText(context, notice.message, 580), 28, 73);
-    listTop = 102;
+    context.font = "600 15px system-ui, sans-serif";
+    context.fillText(shortenCanvasText(context, notice.message, 310), 22, 75);
+    listTop = 106;
   }
 
   const visibleTimers = timers
@@ -1519,37 +1519,37 @@ function renderMobilePipCanvas() {
     })
     .sort((a, b) => a.target - b.target);
 
-  const rowHeight = 48;
-  const rowGap = 7;
-  const maxRows = Math.max(0, Math.floor((canvas.height - listTop - 10) / (rowHeight + rowGap)));
+  const rowHeight = 64;
+  const rowGap = 8;
+  const maxRows = Math.max(0, Math.floor((canvas.height - listTop - 10 + rowGap) / (rowHeight + rowGap)));
   const shownTimers = visibleTimers.slice(0, maxRows);
 
   if (shownTimers.length === 0) {
     context.fillStyle = colors.subtext;
     context.font = "16px system-ui, sans-serif";
-    context.fillText("タイマーはありません", 20, listTop + 22);
+    context.fillText("タイマーはありません", 18, listTop + 24);
   }
 
   shownTimers.forEach((timer, index) => {
     const y = listTop + index * (rowHeight + rowGap);
     context.fillStyle = colors.card;
-    context.fillRect(16, y, 608, rowHeight);
+    context.fillRect(12, y, 336, rowHeight);
     context.strokeStyle = timer.repeat === true ? "#3b82f6" : colors.border;
     context.lineWidth = timer.repeat === true ? 2 : 1;
-    context.strokeRect(16.5, y + 0.5, 607, rowHeight - 1);
+    context.strokeRect(12.5, y + 0.5, 335, rowHeight - 1);
 
     const label = timer.labelType === "text"
       ? `【${timer.labelText}】`
       : timer.labelText;
     const timerLabel = `${timer.repeat === true ? "🔁 " : ""}#${formatTimerId(timer.id)} ${label}`;
     context.fillStyle = colors.text;
-    context.font = "600 17px system-ui, sans-serif";
-    context.fillText(shortenCanvasText(context, timerLabel, 410), 28, y + 15);
+    context.font = "600 16px system-ui, sans-serif";
+    context.fillText(shortenCanvasText(context, timerLabel, 210), 22, y + 18);
 
     context.fillStyle = colors.subtext;
-    context.font = "14px system-ui, sans-serif";
+    context.font = "13px system-ui, sans-serif";
     context.textAlign = "right";
-    context.fillText(new Date(timer.target).toLocaleTimeString(), 610, y + 15);
+    context.fillText(shortenCanvasText(context, new Date(timer.target).toLocaleTimeString(), 104), 338, y + 18);
     context.textAlign = "left";
 
     context.fillStyle = colors.text;
@@ -1557,7 +1557,7 @@ function renderMobilePipCanvas() {
     const remainText = timer.completed === true || timer.target <= now
       ? "(終了)"
       : `(残り: ${formatTime(Math.floor((timer.target - now) / 1000))})`;
-    context.fillText(remainText, 28, y + 36);
+    context.fillText(remainText, 22, y + 46);
   });
 
   const hiddenCount = visibleTimers.length - shownTimers.length;
@@ -1565,7 +1565,7 @@ function renderMobilePipCanvas() {
     context.fillStyle = colors.subtext;
     context.font = "13px system-ui, sans-serif";
     context.textAlign = "right";
-    context.fillText(`+${hiddenCount}`, 620, canvas.height - 8);
+    context.fillText(`+${hiddenCount}`, 340, canvas.height - 8);
     context.textAlign = "left";
   }
 
@@ -1626,8 +1626,8 @@ function initMobileVideoPip() {
   }
 
   const canvas = document.createElement("canvas");
-  canvas.width = 640;
-  canvas.height = 360;
+  canvas.width = 360;
+  canvas.height = 640;
   const context = canvas.getContext("2d");
   const video = document.createElement("video");
   const standardPip = document.pictureInPictureEnabled === true &&
