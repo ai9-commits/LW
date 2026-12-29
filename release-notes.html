@@ -30,66 +30,16 @@ fetch("header.html")
 <main>
 <section class="tool-section">
   <div class="section-header">
-    <h2>2026.12.30 Labsタイマー入力欄の幅を調整</h2>
+    <h2>2026.12.30 LabsタイマーにURL共有を追加・入力と表示を調整</h2>
   </div>
   <div class="form-row" style="display:block; line-height: 1.8;">
-    <p><a href="labs/timer.html"><strong>DOUGU LabsのTimer</strong></a>で、時間・時刻および繰り返し開始時刻の入力欄が横幅いっぱいに伸びないよう、入力例が収まるコンパクトな幅に調整しました。</p>
-  </div>
-</section>
-<section class="tool-section">
-  <div class="section-header">
-    <h2>2026.12.30 Labsタイマーの入力例表記と一覧の折り返しを調整</h2>
-  </div>
-  <div class="form-row" style="display:block; line-height: 1.8;">
-    <p><a href="labs/timer.html"><strong>DOUGU LabsのTimer</strong></a>で、各モードのプレースホルダーを先頭ゼロなしの数字入力例と意味の併記（例：<code>1530 → 15分30秒</code>、<code>183000 → 18:30:00</code>、<code>500 → 5分</code>）に改め、タイマー一覧のラベルが長い場合にも各表示モードで折り返して収まるよう調整しました。</p>
-  </div>
-</section>
-<section class="tool-section">
-  <div class="section-header">
-    <h2>2026.12.30 Labsタイマー入力例の表記を統一</h2>
-  </div>
-  <div class="form-row" style="display:block; line-height: 1.8;">
-    <p><a href="labs/timer.html"><strong>DOUGU LabsのTimer</strong></a>で、残り時間・終了時刻・繰り返し間隔・開始時刻のプレースホルダーを、現在受け付ける入力例に合わせて整理しました。</p>
-  </div>
-</section>
-<section class="tool-section">
-  <div class="section-header">
-    <h2>2026.12.30 Labs繰り返し開始時刻の入力キーボードを調整</h2>
-  </div>
-  <div class="form-row" style="display:block; line-height: 1.8;">
-    <p><a href="labs/timer.html"><strong>DOUGU LabsのTimer</strong></a>で、繰り返し開始時刻の入力時にモバイルの数字キーボードを表示するようにしました。</p>
-  </div>
-</section>
-<section class="tool-section">
-  <div class="section-header">
-    <h2>2026.12.30 Labsラベルの選択状態を見やすく調整</h2>
-  </div>
-  <div class="form-row" style="display:block; line-height: 1.8;">
-    <p><a href="labs/timer.html"><strong>DOUGU LabsのTimer</strong></a>で、選択中のラベルタイルを色で明確に表示し、スタイル更新が反映されるようキャッシュ識別子も更新しました。</p>
-  </div>
-</section>
-<section class="tool-section">
-  <div class="section-header">
-    <h2>2026.12.30 Labsタイマーのラベル選択をタイル表示に変更</h2>
-  </div>
-  <div class="form-row" style="display:block; line-height: 1.8;">
-    <p><a href="labs/timer.html"><strong>DOUGU LabsのTimer</strong></a>の入力画面で、絵文字とテキストラベルをクリックして選ぶタイル表示にしました。</p>
-  </div>
-</section>
-<section class="tool-section">
-  <div class="section-header">
-    <h2>2026.12.30 Labs共有タイマーを選択して追加</h2>
-  </div>
-  <div class="form-row" style="display:block; line-height: 1.8;">
-    <p><a href="labs/timer.html"><strong>DOUGU LabsのTimer</strong></a>の共有タイマー確認画面で、初期選択された全件から不要なタイマーのチェックを外して追加できるようにしました。</p>
-  </div>
-</section>
-<section class="tool-section">
-  <div class="section-header">
-    <h2>2026.12.30 LabsタイマーにURL共有を追加</h2>
-  </div>
-  <div class="form-row" style="display:block; line-height: 1.8;">
-    <p><a href="labs/timer.html"><strong>DOUGU LabsのTimer</strong></a>で、終了していないタイマーを一括共有するURLとQRコードを作成できるようにしました。共有先では内容を確認してから追加します。繰り返しの発動時刻と間隔、ラベルも共有します。</p>
+    <p><a href="labs/timer.html"><strong>DOUGU LabsのTimer</strong></a>で、タイマーの共有機能を追加し、ラベルや入力画面・モバイル表示を調整しました。</p>
+    <ul>
+      <li><strong>URL・QRコード共有</strong>：終了していないタイマーの共有URLとQRコードを作成できます。送信時・受信時ともにチェックボックスで対象を選択でき、送信画面では1行表示の一覧と共有URL全体の文字数を表示します。共有データの絵文字はインデックス化して軽量化しています（旧形式の共有URLは非対応）。</li>
+      <li><strong>ラベル</strong>：タイル表示に変更して選択状態を色で明確化し、絵文字に「📛」を追加しました。手入力ラベルの上限を5文字から15文字に拡大し、プレースホルダーを<code>memo</code>に変更しました。</li>
+      <li><strong>入力欄</strong>：各モードのプレースホルダーの入力例（<code>1530 → 15分30秒</code>、<code>183000 → 18:30:00</code>、<code>500 → 5分</code>）を見直し、入力欄の幅をコンパクトにしました。繰り返しモードの開始時刻欄には「初回時刻」ラベルを付け、モバイルで数字キーボードを表示します。</li>
+      <li><strong>表示調整</strong>：ボタン、ラベルの表示微調整。</li>
+    </ul>
   </div>
 </section>
 <section class="tool-section">

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DOUGU Labs | Timer (開発版)</title>
 
-<link rel="stylesheet" href="style.css?v=20261230-compact-input">
+<link rel="stylesheet" href="style.css?v=20261230-controls-size">
 
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NWV2W1CSQT"></script>
@@ -99,6 +99,11 @@ fetch("header.html")
         <span>🛸</span>
       </label>
 
+      <label class="label-option emoji-option">
+        <input type="radio" name="labelType" value="📛">
+        <span>📛</span>
+      </label>
+
       <label class="label-option text-option">
         <input type="radio" name="labelType" value="text" aria-label="テキストラベル">
         <span aria-hidden="true">Aa</span>
@@ -108,8 +113,8 @@ fetch("header.html")
         type="text"
         id="memoText"
         class="memo-mini"
-        maxlength="5"
-        placeholder="メモ（5文字まで）">
+        maxlength="15"
+        placeholder="memo">
 
     </div>
 
@@ -143,6 +148,7 @@ fetch("header.html")
     </div>
 
     <div id="repeatStartRow" class="form-row compact-row repeat-start-row" hidden>
+      <label for="repeatStartInput">初回時刻</label>
       <input
         type="text"
         id="repeatStartInput"
@@ -150,7 +156,7 @@ fetch("header.html")
         placeholder="183000 → 18:30:00（省略可）"
         inputmode="numeric"
         autocomplete="off"
-        aria-label="繰り返し開始時刻。未入力ならすぐに開始">
+        aria-label="初回時刻（未入力なら今から間隔後に通知）">
     </div>
 
 
@@ -272,9 +278,13 @@ fetch("header.html")
     </div>
     <p id="timerShareDescription" class="timer-share-description"></p>
     <section id="timerShareCreatePane" class="timer-share-pane" hidden>
+      <ul id="timerShareCreateList" class="timer-share-preview timer-share-create-list"></ul>
       <div id="timerShareQr" class="timer-share-qr" aria-label="共有URLのQRコード"></div>
       <p id="timerShareQrError" class="timer-share-error" hidden></p>
-      <label for="timerShareUrl">共有URL</label>
+      <div class="timer-share-url-header">
+        <label for="timerShareUrl">共有URL</label>
+        <span id="timerShareUrlLength" class="timer-share-url-length"></span>
+      </div>
       <input id="timerShareUrl" class="timer-share-url" type="text" readonly>
       <button type="button" id="copyTimerShareUrl" class="btn-primary timer-share-copy">URLをコピー</button>
       <p class="timer-share-note">URLにはタイマーのラベルと時刻が含まれます。</p>

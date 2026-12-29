@@ -4,9 +4,17 @@
   const shareButton = document.getElementById("shareTimersBtn");
   const dialog = document.getElementById("timerShareDialog");
   let pendingRows = null;
+  let shareCandidates = [];
 
-  function getActiveShareRows() {
+  function getEmojiLabels() {
+    return Array.from(document.querySelectorAll('.label-picker input[name="labelType"]'))
+      .map(input => input.value)
+      .filter(value => value !== "text");
+  }
+
+  function getActiveShareItems() {
     const now = Date.now();
+    const emojis = getEmojiLabels();
     return timers
       .filter(timer => {
         if (timer.repeat === true) {
@@ -21,7 +29,18 @@
         if (interval > 0 && target <= now) {
           target += (Math.floor((now - target) / (interval * 1000)) + 1) * interval * 1000;
         }
-        return [target, interval, timer.labelType === "text" ? 1 : 0, String(timer.labelText || "")];
+        const labelType = timer.labelType === "text" ? "text" : "emoji";
+        const labelText = String(timer.labelText || "");
+        let row;
+        if (labelType === "text") {
+          row = [target, interval, 0, labelText];
+        } else {
+          const emojiIndex = emojis.indexOf(labelText) + 1;
+          row = emojiIndex > 0
+            ? [target, interval, emojiIndex]
+            : [target, interval, 0, labelText];
+        }
+        return { row, labelType, labelText, target, interval, repeat: interval > 0 };
       });
   }
 
@@ -46,17 +65,29 @@
       throw new Error("共有データを読み取れません。");
     }
 
+    const emojis = getEmojiLabels();
     return payload[1].map(row => {
-      if (!Array.isArray(row) || row.length !== 4) throw new Error("共有データを読み取れません。");
+      if (!Array.isArray(row) || (row.length !== 3 && row.length !== 4)) {
+        throw new Error("共有データを読み取れません。");
+      }
       const target = Number(row[0]);
       const interval = Number(row[1]);
       const labelKind = Number(row[2]);
       if (!Number.isSafeInteger(target) || !Number.isFinite(new Date(target).getTime()) ||
           !Number.isSafeInteger(interval) || interval < 0 || interval * 1000 > Number.MAX_SAFE_INTEGER ||
-          (labelKind !== 0 && labelKind !== 1) || typeof row[3] !== "string" || Array.from(row[3]).length > 50) {
+          !Number.isSafeInteger(labelKind) || labelKind < 0) {
         throw new Error("共有データの内容が正しくありません。");
       }
-      return { target, interval, labelType: labelKind === 1 ? "text" : "emoji", labelText: row[3] };
+      if (labelKind === 0) {
+        if (row.length !== 4 || typeof row[3] !== "string" || Array.from(row[3]).length > 50) {
+          throw new Error("共有データの内容が正しくありません。");
+        }
+        return { target, interval, labelType: "text", labelText: row[3] };
+      }
+      if (row.length !== 3) {
+        throw new Error("共有データの内容が正しくありません。");
+      }
+      return { target, interval, labelType: "emoji", labelText: emojis[labelKind - 1] || "?" };
     });
   }
 
@@ -113,26 +144,89 @@
     if (!dialog.open) dialog.showModal();
   }
 
+  function updateCreateShareOutput() {
+    const description = document.getElementById("timerShareDescription");
+    const qr = document.getElementById("timerShareQr");
+    const qrError = document.getElementById("timerShareQrError");
+    const urlInput = document.getElementById("timerShareUrl");
+    const urlLength = document.getElementById("timerShareUrlLength");
+    const copyButton = document.getElementById("copyTimerShareUrl");
+    const selectedRows = Array.from(
+      document.querySelectorAll("#timerShareCreateList input[data-share-create-index]")
+    )
+      .filter(checkbox => checkbox.checked)
+      .map(checkbox => shareCandidates[Number(checkbox.dataset.shareCreateIndex)]?.row)
+      .filter(Boolean);
+
+    if (selectedRows.length === 0) {
+      description.textContent = "共有するタイマーを選択してください。";
+      qr.replaceChildren();
+      qrError.hidden = true;
+      urlInput.value = "";
+      urlLength.textContent = "0文字";
+      copyButton.disabled = true;
+      return;
+    }
+
+    const url = new URL(window.location.href);
+    url.searchParams.set("s", encodePayload(selectedRows));
+    description.textContent = `${selectedRows.length}件のタイマーを共有します。`;
+    urlInput.value = url.href;
+    urlLength.textContent = `${url.href.length}文字`;
+    copyButton.disabled = false;
+    drawQr(url.href);
+  }
+
+  function renderCreateList() {
+    const list = document.getElementById("timerShareCreateList");
+    list.replaceChildren();
+    const now = Date.now();
+
+    shareCandidates.forEach((candidate, index) => {
+      const item = document.createElement("li");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "timer-share-select";
+      checkbox.checked = true;
+      checkbox.dataset.shareCreateIndex = String(index);
+      checkbox.addEventListener("change", updateCreateShareOutput);
+      const content = document.createElement("div");
+      const label = document.createElement("strong");
+      label.textContent = candidate.labelType === "text" ? `【${candidate.labelText}】` : candidate.labelText;
+      checkbox.setAttribute("aria-label", `${label.textContent}を共有`);
+      const detail = document.createElement("small");
+      detail.textContent = `${new Date(candidate.target).toLocaleTimeString()}${candidate.repeat ? ` ・繰り返し ${formatTime(candidate.interval)}` : ` ・残り ${formatTime(Math.max(0, Math.floor((candidate.target - now) / 1000)))}`}`;
+      content.append(label, detail);
+      item.append(checkbox, content);
+      list.appendChild(item);
+    });
+  }
+
   function createShare() {
-    const rows = getActiveShareRows();
+    shareCandidates = getActiveShareItems();
     const description = document.getElementById("timerShareDescription");
     const error = document.getElementById("timerShareError");
+    const list = document.getElementById("timerShareCreateList");
+    const qrError = document.getElementById("timerShareQrError");
+    const copyButton = document.getElementById("copyTimerShareUrl");
+    const urlLength = document.getElementById("timerShareUrlLength");
     error.hidden = true;
-    if (rows.length === 0) {
+    qrError.hidden = true;
+    document.getElementById("timerShareTitle").textContent = "タイマー共有";
+    if (shareCandidates.length === 0) {
+      list.replaceChildren();
       description.textContent = "共有できるタイマーがありません。";
       document.getElementById("timerShareQr").replaceChildren();
       document.getElementById("timerShareUrl").value = "";
+      urlLength.textContent = "";
+      copyButton.disabled = true;
       error.textContent = "終了していないタイマーを追加してから共有してください。";
       error.hidden = false;
       showDialog("create");
       return;
     }
-    const url = new URL(window.location.href);
-    url.searchParams.set("s", encodePayload(rows));
-    document.getElementById("timerShareTitle").textContent = "タイマー共有";
-    description.textContent = `${rows.length}件のタイマーを共有します。`;
-    document.getElementById("timerShareUrl").value = url.href;
-    drawQr(url.href);
+    renderCreateList();
+    updateCreateShareOutput();
     showDialog("create");
   }
 
