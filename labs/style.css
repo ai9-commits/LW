@@ -1425,11 +1425,25 @@ main.view-right .compact-timer-item .remain {
 
 .timer-share-preview li {
   display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
   gap: 3px;
   padding: 9px 10px;
   border: 1px solid var(--border);
   border-radius: 7px;
   background: var(--card);
+}
+
+.timer-share-select {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.timer-share-preview li > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
 }
 
 .timer-share-preview li.is-expired {

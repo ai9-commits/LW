@@ -138,37 +138,49 @@
 
   function renderImportPreview() {
     const list = document.getElementById("timerSharePreview");
-    const note = document.getElementById("timerShareImportNote");
-    const accept = document.getElementById("acceptTimerImport");
     list.replaceChildren();
     const now = Date.now();
-    let ready = 0;
-    let expired = 0;
 
-    pendingRows.forEach(row => {
+    pendingRows.forEach((row, index) => {
       const resolved = resolveRow(row, now);
       const item = document.createElement("li");
-      if (resolved) ready++;
-      else {
-        expired++;
-        item.classList.add("is-expired");
-      }
+      if (!resolved) item.classList.add("is-expired");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "timer-share-select";
+      checkbox.checked = Boolean(resolved);
+      checkbox.disabled = !resolved;
+      checkbox.dataset.shareRowIndex = String(index);
+      checkbox.addEventListener("change", updateImportSelectionSummary);
+      const content = document.createElement("div");
       const label = document.createElement("strong");
       label.textContent = row.labelType === "text" ? `【${row.labelText}】` : row.labelText;
+      checkbox.setAttribute("aria-label", `${label.textContent}を追加`);
       const detail = document.createElement("small");
       detail.textContent = resolved
         ? `${new Date(resolved.target).toLocaleTimeString()}${resolved.repeat ? ` ・繰り返し ${formatTime(resolved.interval)}` : ` ・残り ${formatTime(Math.max(0, Math.floor((resolved.target - now) / 1000)))}`}`
         : "終了済みのため追加しません";
-      item.append(label, detail);
+      content.append(label, detail);
+      item.append(checkbox, content);
       list.appendChild(item);
     });
 
-    note.textContent = expired > 0
-      ? `${ready}件を追加できます。終了済みの単発タイマー${expired}件は除外します。`
-      : `${ready}件を追加します。現在のタイマーはそのまま残ります。`;
-    accept.disabled = ready === 0;
+    updateImportSelectionSummary();
     document.getElementById("timerShareTitle").textContent = "共有タイマーの確認";
     document.getElementById("timerShareDescription").textContent = "内容を確認して追加してください。";
+  }
+
+  function updateImportSelectionSummary() {
+    if (!pendingRows) return;
+    const checkboxes = Array.from(document.querySelectorAll("#timerSharePreview input[data-share-row-index]"));
+    const selected = checkboxes.filter(checkbox => checkbox.checked &&
+      resolveRow(pendingRows[Number(checkbox.dataset.shareRowIndex)]));
+    const expired = pendingRows.filter(row => !resolveRow(row)).length;
+    const note = document.getElementById("timerShareImportNote");
+    note.textContent = expired > 0
+      ? `${selected.length}件を追加します。終了済みの単発タイマー${expired}件は選択できません。`
+      : `${selected.length}件を追加します。チェックを外したタイマーは追加しません。`;
+    document.getElementById("acceptTimerImport").disabled = selected.length === 0;
   }
 
   function removeShareParam() {
@@ -179,8 +191,15 @@
 
   function importSharedTimers() {
     if (!pendingRows) return;
-    const rows = pendingRows.map(row => resolveRow(row)).filter(Boolean);
-    if (rows.length === 0) return;
+    const selectedRows = Array.from(document.querySelectorAll("#timerSharePreview input[data-share-row-index]"))
+      .filter(checkbox => checkbox.checked)
+      .map(checkbox => pendingRows[Number(checkbox.dataset.shareRowIndex)])
+      .filter(Boolean);
+    const rows = selectedRows.map(row => resolveRow(row)).filter(Boolean);
+    if (rows.length === 0) {
+      renderImportPreview();
+      return;
+    }
     rows.forEach(row => {
       timers.push({
         id: ++timerId,
