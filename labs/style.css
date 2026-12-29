@@ -471,12 +471,67 @@ button:disabled {
 }
 
 /* ラベル選択 */
-.emoji-option span {
-  font-size: 1.05em;
+.label-picker {
+  align-items: center;
 }
 
-.text-option span {
-  font-size: 0.95em;
+.label-picker .label-option {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.label-picker .label-option:hover {
+  border-color: var(--primary);
+}
+
+.label-picker .label-option input[type="radio"] {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.label-picker .label-option span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.label-picker .text-option span {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.label-picker .label-option input:checked + span {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  background: var(--bg);
+}
+
+.label-picker .label-option input:focus-visible + span {
+  outline: 3px solid var(--primary);
+  outline-offset: -3px;
 }
 
 /* =========================

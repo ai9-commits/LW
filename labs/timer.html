@@ -67,7 +67,7 @@ fetch("header.html")
   <section class="tool-section">
 
     <!-- Label -->
-    <div class="form-row compact-row">
+    <div class="form-row compact-row label-picker" role="radiogroup" aria-label="ラベル">
 
       <label class="label-option emoji-option">
         <input type="radio" name="labelType" value="🎁" checked>
@@ -100,8 +100,8 @@ fetch("header.html")
       </label>
 
       <label class="label-option text-option">
-        <input type="radio" name="labelType" value="text">
-        <span></span>
+        <input type="radio" name="labelType" value="text" aria-label="テキストラベル">
+        <span aria-hidden="true">Aa</span>
       </label>
 
       <input
