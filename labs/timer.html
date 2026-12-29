@@ -36,6 +36,14 @@ fetch("header.html")
   <div class="timer-title-bar">
     <h1>Timer</h1>
     <div class="timer-display-controls">
+      <button type="button" id="shareTimersBtn" class="timer-share-btn" aria-label="タイマーを共有" title="タイマーを共有">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+        </svg>
+      </button>
       <button type="button" id="floatWindowBtn" class="float-window-btn" aria-label="フロート表示" title="フロート表示" hidden>
         <svg class="pip-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <rect x="3" y="4" width="18" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" />
@@ -255,7 +263,35 @@ fetch("header.html")
 
 
 </main>
-  
+
+<dialog id="timerShareDialog" class="timer-share-dialog" aria-labelledby="timerShareTitle">
+  <div class="timer-share-dialog-inner">
+    <div class="timer-share-dialog-heading">
+      <h2 id="timerShareTitle">タイマー共有</h2>
+      <button type="button" id="closeTimerShareDialog" class="timer-share-close" aria-label="閉じる">×</button>
+    </div>
+    <p id="timerShareDescription" class="timer-share-description"></p>
+    <section id="timerShareCreatePane" class="timer-share-pane" hidden>
+      <div id="timerShareQr" class="timer-share-qr" aria-label="共有URLのQRコード"></div>
+      <p id="timerShareQrError" class="timer-share-error" hidden></p>
+      <label for="timerShareUrl">共有URL</label>
+      <input id="timerShareUrl" class="timer-share-url" type="text" readonly>
+      <button type="button" id="copyTimerShareUrl" class="btn-primary timer-share-copy">URLをコピー</button>
+      <p class="timer-share-note">URLにはタイマーのラベルと時刻が含まれます。</p>
+    </section>
+    <section id="timerShareImportPane" class="timer-share-pane" hidden>
+      <ul id="timerSharePreview" class="timer-share-preview"></ul>
+      <p id="timerShareImportNote" class="timer-share-note"></p>
+      <div class="timer-share-actions">
+        <button type="button" id="cancelTimerImport" class="mini-button">キャンセル</button>
+        <button type="button" id="acceptTimerImport" class="btn-primary">すべて追加</button>
+      </div>
+    </section>
+    <p id="timerShareError" class="timer-share-error" hidden></p>
+  </div>
+</dialog>
+
+<script src="qrcodegen.js"></script>
 <script>
 /* =========================
    環境判定・ストレージキー設定
@@ -1902,6 +1938,8 @@ renderTimers();
 
 initWorker();
 </script>
+
+<script src="timer-sharing.js"></script>
 
 <!-- footer -->
 <div id="footer"></div>

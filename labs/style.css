@@ -1309,3 +1309,146 @@ main.view-right .compact-timer-item .remain {
     background: rgba(255, 255, 255, 0.08);
   }
 }
+
+.timer-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 30px;
+  margin: 0;
+  padding: 5px;
+  color: var(--text);
+}
+
+.timer-share-btn svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.timer-share-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.timer-share-dialog {
+  width: min(460px, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100vh - 28px);
+  padding: 0;
+  overflow: auto;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
+}
+
+.timer-share-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.48);
+}
+
+.timer-share-dialog-inner {
+  padding: 18px;
+}
+
+.timer-share-dialog-heading,
+.timer-share-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.timer-share-dialog-heading h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.timer-share-close {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  background: transparent;
+  font-size: 1.5rem;
+}
+
+.timer-share-description,
+.timer-share-note {
+  color: var(--subtext);
+  font-size: 0.9rem;
+}
+
+.timer-share-pane[hidden] {
+  display: none;
+}
+
+.timer-share-qr {
+  display: flex;
+  justify-content: center;
+  margin: 10px auto 16px;
+}
+
+.timer-share-qr svg {
+  display: block;
+  width: min(256px, 68vw);
+  height: auto;
+  image-rendering: pixelated;
+  background: #ffffff;
+}
+
+.timer-share-url {
+  width: 100%;
+  margin-top: 6px;
+  font-size: 0.8rem;
+}
+
+.timer-share-copy {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.timer-share-preview {
+  display: grid;
+  gap: 8px;
+  max-height: min(42vh, 320px);
+  margin: 10px 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.timer-share-preview li {
+  display: grid;
+  gap: 3px;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--card);
+}
+
+.timer-share-preview li.is-expired {
+  opacity: 0.6;
+}
+
+.timer-share-preview small {
+  color: var(--subtext);
+}
+
+.timer-share-actions {
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.timer-share-actions button {
+  margin: 0;
+}
+
+.timer-share-error {
+  color: #b91c1c;
+}
