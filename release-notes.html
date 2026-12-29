@@ -28,6 +28,11 @@ fetch("header.html")
 </script>
 
 <main>
+<h1>更新履歴（Release Notes）</h1>
+<p class="page-description">
+  DOUGU の機能追加や改善、アップデート情報をお知らせします。
+</p>
+
 <section class="tool-section">
   <div class="section-header">
     <h2>2026.12.30 LabsタイマーにURL共有を追加・入力と表示を調整</h2>
@@ -44,66 +49,15 @@ fetch("header.html")
 </section>
 <section class="tool-section">
   <div class="section-header">
-    <h2>2026.12.27 Labs PiPにサウンド設定を表示</h2>
+    <h2>2026.12.27 LabsタイマーのPiP表示と判定を調整</h2>
   </div>
   <div class="form-row" style="display:block; line-height: 1.8;">
-    <p><a href="labs/timer.html"><strong>DOUGU LabsのTimer</strong></a>のPC・モバイルPiPで、選択中の音量をタイトルの隣にパーセント表示します。設定変更はPiPにも反映されます。</p>
-  </div>
-</section>
-<section class="tool-section">
-  <div class="section-header">
-    <h2>2026.12.27 LabsモバイルPiPの縦横比を調整</h2>
-  </div>
-  <div class="form-row" style="display:block; line-height: 1.8;">
-    <p><a href="labs/timer.html"><strong>DOUGU LabsのTimer</strong></a>のモバイルPiP Canvasを360×520に変更し、縦長画面の高さを抑えました。</p>
-  </div>
-</section>
-<section class="tool-section">
-  <div class="section-header">
-    <h2>2026.12.27 Labs PiPの完了タスク表示を調整</h2>
-  </div>
-  <div class="form-row" style="display:block; line-height: 1.8;">
-    <p><a href="labs/timer.html"><strong>DOUGU LabsのTimer</strong></a>のPC・モバイルPiPで、完了タスクを30秒間表示し、終了状態を1行にまとめました。</p>
-  </div>
-</section>
-<section class="tool-section">
-  <div class="section-header">
-    <h2>2026.12.27 LabsタイマーPiPの予定時刻を読みやすく調整</h2>
-  </div>
-  <div class="form-row" style="display:block; line-height: 1.8;">
-    <p><a href="labs/timer.html"><strong>DOUGU LabsのTimer</strong></a>のPC・モバイルPiPで、予定時刻の文字サイズをタイマー名と揃えました。</p>
-  </div>
-</section>
-<section class="tool-section">
-  <div class="section-header">
-    <h2>2026.12.27 LabsモバイルPiPの文字サイズを調整</h2>
-  </div>
-  <div class="form-row" style="display:block; line-height: 1.8;">
-    <p><a href="labs/timer.html"><strong>DOUGU LabsのTimer</strong></a>のモバイルPiPで、タイマー名や残り時間を読みやすくするため文字サイズと行間を拡大しました。</p>
-  </div>
-</section>
-<section class="tool-section">
-  <div class="section-header">
-    <h2>2026.12.27 LabsタイマーのモバイルPiPを縦長表示に調整</h2>
-  </div>
-  <div class="form-row" style="display:block; line-height: 1.8;">
-    <p><a href="labs/timer.html"><strong>DOUGU LabsのTimer</strong></a>のモバイルPiPを、縦長画面に合わせたレイアウトに調整しました。</p>
-  </div>
-</section>
-
-<h1>更新履歴（Release Notes）</h1>
-<p class="page-description">
-  DOUGU の機能追加や改善、アップデート情報をお知らせします。
-</p>
-
-<section class="tool-section">
-  <div class="section-header">
-    <h2>2026.12.27 — LabsタイマーのiPad PiP表示判定を調整</h2>
-  </div>
-  <div class="form-row" style="display:block; line-height: 1.8;">
-    <p>
-      <a href="labs/timer.html"><strong>DOUGU Labs のTimer</strong></a>で、モバイルPiPボタンの対応判定を調整しました。標準PiP APIに対応する環境では、Safari独自の事前判定に依存せずボタンを表示します。
-    </p>
+    <p><a href="labs/timer.html"><strong>DOUGU LabsのTimer</strong></a>のPC・モバイルPiPについて、表示と対応判定を調整しました。</p>
+    <ul>
+      <li><strong>レイアウト・文字サイズ</strong>：モバイルPiPを縦長画面に合わせた360×520のレイアウトに調整し、タイマー名・残り時間・行間を見やすく拡大しました。PC・モバイルPiPともに予定時刻の文字サイズをタイマー名と揃えました。</li>
+      <li><strong>表示内容</strong>：タイトルの隣に選択中の音量をパーセント表示し、設定変更をPiPにも反映するようにしました。完了タスクは30秒間表示し、終了状態を1行にまとめました。</li>
+      <li><strong>対応判定</strong>：標準PiP APIに対応する環境では、Safari独自の事前判定に依存せずモバイルPiPボタンを表示するよう調整しました。</li>
+    </ul>
   </div>
 </section>
 
