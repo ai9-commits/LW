@@ -456,7 +456,8 @@ td.diff {
 
 .timer-label {
   font-weight: 500;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .timer-target {
@@ -1223,11 +1224,11 @@ main.view-right .time-input {
 ========================= */
 main.view-left .compact-timer-item {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
   grid-template-areas:
-    "label  target target"
-    "remain remain delete";
+    "label  target .      ."
+    "remain remain remain delete";
   padding: 6px 10px;
   gap: 3px 8px;
   align-items: center;
@@ -1236,7 +1237,9 @@ main.view-left .compact-timer-item {
 main.view-left .compact-timer-item .timer-label {
   grid-area: label;
   font-size: 0.95rem;
-  white-space: nowrap;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 main.view-left .compact-timer-item .timer-target {
@@ -1310,7 +1313,7 @@ main.view-right .form-row {
 
 main.view-right .compact-timer-item {
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content) auto;
   grid-template-rows: auto auto;
   grid-template-areas:
     "delete . label  target"
@@ -1332,7 +1335,10 @@ main.view-right .compact-timer-item .icon-button {
 main.view-right .compact-timer-item .timer-label {
   grid-area: label;
   font-size: 0.95rem;
-  white-space: nowrap;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: right;
   justify-self: end;
 }
 

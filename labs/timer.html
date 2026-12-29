@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DOUGU Labs | Timer (開発版)</title>
 
-<link rel="stylesheet" href="style.css?v=20261230-label-tiles">
+<link rel="stylesheet" href="style.css?v=20261230-wrap-placeholder">
 
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NWV2W1CSQT"></script>
@@ -135,7 +135,7 @@ fetch("header.html")
       <input
         type="text"
         id="timeInput"
-        placeholder="例: 15:30 / 1530 / 00:15:30"
+        placeholder="1530 → 15分30秒"
         inputmode="numeric"
         class="time-input"
         autocomplete="off">
@@ -147,7 +147,7 @@ fetch("header.html")
         type="text"
         id="repeatStartInput"
         class="time-input repeat-start-input"
-        placeholder="例: 18:30 / 1830（省略可）"
+        placeholder="183000 → 18:30:00（省略可）"
         inputmode="numeric"
         autocomplete="off"
         aria-label="繰り返し開始時刻。未入力ならすぐに開始">
@@ -792,13 +792,13 @@ function updateModeUI() {
 
     timeInput.placeholder =
       repeatMode
-        ? "例: 05:00 / 0500 / 00:05:00"
-        : "例: 15:30 / 1530 / 00:15:30";
+        ? "500 → 5分"
+        : "1530 → 15分30秒";
 
   } else {
 
     timeInput.placeholder =
-      "例: 18:30 / 1830 / 18:30:15";
+      "183000 → 18:30:00";
   }
 
   timeInput.setAttribute(
