@@ -109,7 +109,7 @@ fetch("header.html")
         id="memoText"
         class="memo-mini"
         maxlength="5"
-        placeholder="memo">
+        placeholder="メモ（5文字まで）">
 
     </div>
 
@@ -135,7 +135,7 @@ fetch("header.html")
       <input
         type="text"
         id="timeInput"
-        placeholder="15:30 / 1530 / 00:15:30"
+        placeholder="例: 15:30 / 1530 / 00:15:30"
         inputmode="numeric"
         class="time-input"
         autocomplete="off">
@@ -147,7 +147,7 @@ fetch("header.html")
         type="text"
         id="repeatStartInput"
         class="time-input repeat-start-input"
-        placeholder="開始時刻（省略可）"
+        placeholder="例: 18:30 / 1830（省略可）"
         inputmode="numeric"
         autocomplete="off"
         aria-label="繰り返し開始時刻。未入力ならすぐに開始">
@@ -792,13 +792,13 @@ function updateModeUI() {
 
     timeInput.placeholder =
       repeatMode
-        ? "00:05:00"
-        : "15:30 / 1530 / 00:15:30";
+        ? "例: 05:00 / 0500 / 00:05:00"
+        : "例: 15:30 / 1530 / 00:15:30";
 
   } else {
 
     timeInput.placeholder =
-      "183015 / 18:30:15";
+      "例: 18:30 / 1830 / 18:30:15";
   }
 
   timeInput.setAttribute(
