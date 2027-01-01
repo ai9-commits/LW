@@ -980,6 +980,10 @@ main section {
   margin: 0;
 }
 
+.timer-list-header {
+  gap: 14px;
+}
+
 
 /* Completed toggle */
 
