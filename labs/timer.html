@@ -1595,32 +1595,45 @@ function isMobileVideoPipOpen() {
     mobilePip.video.webkitPresentationMode === "picture-in-picture";
 }
 
-function restartMobilePipStream() {
+async function restartMobilePipStream() {
   if (!mobilePip || mobilePip.restarting || isMobileVideoPipOpen()) return;
 
   mobilePip.restarting = true;
-  const { canvas, video } = mobilePip;
+  const pipState = mobilePip;
+  const { canvas, video } = pipState;
   const previousStream = video.srcObject;
+  const nextRatio = getPipRatio();
+  const pipSize = PIP_RATIO_SIZES[nextRatio];
+  const canvasSizeChanged = canvas.width !== pipSize.width || canvas.height !== pipSize.height;
+  const streamIsLive = previousStream?.getTracks().some(track => track.readyState === "live") === true;
   try {
     video.pause();
     video.srcObject = null;
-    previousStream?.getTracks().forEach(track => track.stop());
+    await new Promise(resolve => setTimeout(resolve, 100));
+    if (mobilePip !== pipState) return;
 
-    mobilePip.activeRatio = getPipRatio();
-    const pipSize = PIP_RATIO_SIZES[mobilePip.activeRatio];
-    canvas.width = pipSize.width;
-    canvas.height = pipSize.height;
+    pipState.activeRatio = nextRatio;
+    if (canvasSizeChanged) {
+      previousStream?.getTracks().forEach(track => track.stop());
+      canvas.width = pipSize.width;
+      canvas.height = pipSize.height;
+    }
     renderMobilePipCanvas();
 
-    video.srcObject = canvas.captureStream(2);
-    mobilePip.pendingRatio = false;
-    video.play().catch(error => {
+    if (canvasSizeChanged || !streamIsLive) {
+      if (!canvasSizeChanged) previousStream?.getTracks().forEach(track => track.stop());
+      video.srcObject = canvas.captureStream(2);
+    } else {
+      video.srcObject = previousStream;
+    }
+    pipState.pendingRatio = false;
+    await video.play().catch(error => {
       console.warn("モバイルPiP動画の再生再開に失敗しました:", error);
     });
   } catch (error) {
     console.warn("モバイルPiP動画の再接続に失敗しました:", error);
   } finally {
-    mobilePip.restarting = false;
+    if (mobilePip === pipState) mobilePip.restarting = false;
   }
 }
 
@@ -1899,6 +1912,7 @@ function initMobileVideoPip() {
 
 async function toggleMobileVideoPip() {
   if (!mobilePip) return;
+  if (mobilePip.restarting) return;
 
   try {
     if (isMobileVideoPipOpen()) {
