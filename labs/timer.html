@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DOUGU Labs | Timer (開発版)</title>
 
-<link rel="stylesheet" href="style.css?v=20270102-pip-ratio-clock">
+<link rel="stylesheet" href="style.css?v=20270102-mobile-title-stack">
 
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NWV2W1CSQT"></script>
@@ -36,14 +36,6 @@ fetch("header.html")
   <div class="timer-title-bar">
     <h1>Timer</h1>
     <div class="timer-display-controls">
-      <button type="button" id="shareTimersBtn" class="timer-share-btn" aria-label="タイマーを共有" title="タイマーを共有">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
-          <circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
-          <circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
-          <path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2" fill="none" stroke="currentColor" stroke-width="1.8" />
-        </svg>
-      </button>
       <button type="button" id="floatWindowBtn" class="float-window-btn" aria-label="フロート表示" title="フロート表示" hidden>
         <svg class="pip-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <rect x="3" y="4" width="18" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" />
@@ -233,6 +225,14 @@ fetch("header.html")
     <div class="section-header">
 
       <h2>Timers</h2>
+      <button type="button" id="shareTimersBtn" class="timer-share-btn" aria-label="タイマーを共有" title="タイマーを共有">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+        </svg>
+      </button>
 
       <button
         class="clear-button"
@@ -1630,17 +1630,20 @@ function renderMobilePipCanvas() {
   context.font = `600 ${headerFont}px system-ui, sans-serif`;
   context.fillText("DOUGU Timer", padding, headerFont + 2);
   context.fillStyle = colors.subtext;
-  context.font = `600 ${Math.max(17, headerFont - 4)}px system-ui, sans-serif`;
-  context.textAlign = "right";
-  context.fillText(new Date(now).toLocaleTimeString("ja-JP", {
+  const clockText = new Date(now).toLocaleTimeString("ja-JP", {
     hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-  }), width - padding, headerFont + 2);
-  context.textAlign = "left";
+  });
+  const clockFont = Math.max(17, headerFont - 4);
+  context.font = `600 ${clockFont}px system-ui, sans-serif`;
+  const clockWidth = context.measureText(clockText).width;
+  context.textAlign = "right";
+  context.fillText(clockText, width - padding, headerFont + 2);
   context.fillStyle = colors.subtext;
   context.font = "15px system-ui, sans-serif";
-  context.fillText(getPipSoundLabel(), padding, headerFont * 1.75);
+  context.fillText(getPipSoundLabel(), width - padding - clockWidth - 12, headerFont + 2);
+  context.textAlign = "left";
 
-  let listTop = headerFont * 2 + 10;
+  let listTop = headerFont + 14;
   if (mobilePip.notice && now < mobilePip.notice.until) {
     const notice = mobilePip.notice;
     const isRepeat = notice.repeat;
