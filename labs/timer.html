@@ -1869,7 +1869,8 @@ function initMobileVideoPip() {
       notice: null,
       activeRatio: getPipRatio(),
       pendingRatio: false,
-      restarting: false
+      restarting: false,
+      presentationOpen: false
     };
     renderMobilePipCanvas();
     video.srcObject = canvas.captureStream(2);
@@ -1884,7 +1885,11 @@ function initMobileVideoPip() {
   ["enterpictureinpicture", "leavepictureinpicture", "webkitpresentationmodechanged"].forEach(eventName => {
     video.addEventListener(eventName, () => {
       updateFloatingTimerButton();
-      if (mobilePip?.pendingRatio && !isMobileVideoPipOpen()) {
+      if (!mobilePip) return;
+      const isOpen = isMobileVideoPipOpen();
+      const justClosed = mobilePip.presentationOpen && !isOpen;
+      mobilePip.presentationOpen = isOpen;
+      if (justClosed) {
         restartMobilePipStream();
       }
     });
@@ -1903,7 +1908,10 @@ async function toggleMobileVideoPip() {
         mobilePip.video.webkitSetPresentationMode("inline");
       }
       updateFloatingTimerButton();
-      if (mobilePip.pendingRatio) restartMobilePipStream();
+      if (mobilePip.pendingRatio) {
+        mobilePip.presentationOpen = false;
+        restartMobilePipStream();
+      }
       return;
     }
 
