@@ -1526,7 +1526,12 @@ function initPipRatio() {
     try {
       localStorage.setItem(PIP_RATIO_STORAGE_KEY, select.value);
     } catch (error) {}
-    renderMobilePipCanvas();
+    if (!mobilePip) return;
+    if (isMobileVideoPipOpen()) {
+      mobilePip.pendingRatio = true;
+      return;
+    }
+    restartMobilePipStream();
   });
 }
 
@@ -1590,6 +1595,35 @@ function isMobileVideoPipOpen() {
     mobilePip.video.webkitPresentationMode === "picture-in-picture";
 }
 
+function restartMobilePipStream() {
+  if (!mobilePip || mobilePip.restarting || isMobileVideoPipOpen()) return;
+
+  mobilePip.restarting = true;
+  const { canvas, video } = mobilePip;
+  const previousStream = video.srcObject;
+  try {
+    video.pause();
+    video.srcObject = null;
+    previousStream?.getTracks().forEach(track => track.stop());
+
+    mobilePip.activeRatio = getPipRatio();
+    const pipSize = PIP_RATIO_SIZES[mobilePip.activeRatio];
+    canvas.width = pipSize.width;
+    canvas.height = pipSize.height;
+    renderMobilePipCanvas();
+
+    video.srcObject = canvas.captureStream(2);
+    mobilePip.pendingRatio = false;
+    video.play().catch(error => {
+      console.warn("モバイルPiP動画の再生再開に失敗しました:", error);
+    });
+  } catch (error) {
+    console.warn("モバイルPiP動画の再接続に失敗しました:", error);
+  } finally {
+    mobilePip.restarting = false;
+  }
+}
+
 function shortenCanvasText(context, text, maxWidth) {
   const characters = Array.from(String(text));
   let shortened = characters.join("");
@@ -1604,7 +1638,7 @@ function renderMobilePipCanvas() {
   if (!mobilePip) return;
 
   const { canvas, context } = mobilePip;
-  const pipSize = PIP_RATIO_SIZES[getPipRatio()];
+  const pipSize = PIP_RATIO_SIZES[mobilePip.activeRatio];
   if (canvas.width !== pipSize.width || canvas.height !== pipSize.height) {
     canvas.width = pipSize.width;
     canvas.height = pipSize.height;
@@ -1827,7 +1861,16 @@ function initMobileVideoPip() {
   video.style.cssText = "position:fixed;right:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;";
 
   try {
-    mobilePip = { canvas, context, video, standardPip, notice: null };
+    mobilePip = {
+      canvas,
+      context,
+      video,
+      standardPip,
+      notice: null,
+      activeRatio: getPipRatio(),
+      pendingRatio: false,
+      restarting: false
+    };
     renderMobilePipCanvas();
     video.srcObject = canvas.captureStream(2);
     document.body.appendChild(video);
@@ -1839,7 +1882,12 @@ function initMobileVideoPip() {
 
   video.play().catch(() => {});
   ["enterpictureinpicture", "leavepictureinpicture", "webkitpresentationmodechanged"].forEach(eventName => {
-    video.addEventListener(eventName, updateFloatingTimerButton);
+    video.addEventListener(eventName, () => {
+      updateFloatingTimerButton();
+      if (mobilePip?.pendingRatio && !isMobileVideoPipOpen()) {
+        restartMobilePipStream();
+      }
+    });
   });
   return true;
 }
@@ -1855,6 +1903,7 @@ async function toggleMobileVideoPip() {
         mobilePip.video.webkitSetPresentationMode("inline");
       }
       updateFloatingTimerButton();
+      if (mobilePip.pendingRatio) restartMobilePipStream();
       return;
     }
 
