@@ -1907,9 +1907,6 @@ async function toggleMobileVideoPip() {
       return;
     }
 
-    // Safari can keep a stale/black Canvas capture track across PiP sessions.
-    // Recreate the source while PiP is closed before every new presentation.
-    restartMobilePipStream();
     renderMobilePipCanvas();
     const playback = mobilePip.video.play().catch(error => {
       console.warn("PiP動画の再生を開始できませんでした:", error);
