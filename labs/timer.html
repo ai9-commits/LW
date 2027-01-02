@@ -1664,6 +1664,7 @@ function renderMobilePipCanvas() {
   const labelFont = width < 380 ? 23 : 24;
   const detailFont = width < 380 ? 21 : 22;
   const headerFont = width < 380 ? 22 : 25;
+  const headerPadding = padding + Math.round(headerFont / 2);
   const darkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
   const colors = darkMode
     ? { bg: "#121212", text: "#eeeeee", subtext: "#aaaaaa", danger: "#ff6b6b", card: "#1e1e1e", border: "#444444" }
@@ -1675,7 +1676,7 @@ function renderMobilePipCanvas() {
   context.textBaseline = "middle";
   context.fillStyle = colors.text;
   context.font = `600 ${headerFont}px system-ui, sans-serif`;
-  context.fillText("DOUGU Timer", padding, headerFont + 2);
+  context.fillText("DOUGU Timer", headerPadding, headerFont + 2);
   context.fillStyle = colors.subtext;
   const clockText = new Date(now).toLocaleTimeString("ja-JP", {
     hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
@@ -1684,10 +1685,10 @@ function renderMobilePipCanvas() {
   context.font = `600 ${clockFont}px system-ui, sans-serif`;
   const clockWidth = context.measureText(clockText).width;
   context.textAlign = "right";
-  context.fillText(clockText, width - padding, headerFont + 2);
+  context.fillText(clockText, width - headerPadding, headerFont + 2);
   context.fillStyle = colors.subtext;
   context.font = "15px system-ui, sans-serif";
-  context.fillText(getPipSoundLabel(), width - padding - clockWidth - 12, headerFont + 2);
+  context.fillText(getPipSoundLabel(), width - headerPadding - clockWidth - 12, headerFont + 2);
   context.textAlign = "left";
 
   let listTop = headerFont + 14;
