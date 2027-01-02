@@ -1666,8 +1666,8 @@ function renderMobilePipCanvas() {
   const headerFont = width < 380 ? 22 : 25;
   const darkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
   const colors = darkMode
-    ? { bg: "#121212", text: "#eeeeee", subtext: "#aaaaaa", card: "#1e1e1e", border: "#444444" }
-    : { bg: "#ffffff", text: "#222222", subtext: "#555555", card: "#f9f9f9", border: "#cccccc" };
+    ? { bg: "#121212", text: "#eeeeee", subtext: "#aaaaaa", danger: "#ff6b6b", card: "#1e1e1e", border: "#444444" }
+    : { bg: "#ffffff", text: "#222222", subtext: "#555555", danger: "#ff1e1e", card: "#f9f9f9", border: "#cccccc" };
 
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.fillStyle = colors.bg;
@@ -1747,11 +1747,12 @@ function renderMobilePipCanvas() {
     const targetText = new Date(timer.target).toLocaleTimeString("ja-JP", {
       hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
     });
-    const statusText = completed
-      ? `予定 ${targetText}　終了`
-      : `予定 ${targetText}　残り ${formatTime(Math.floor((timer.target - now) / 1000))}`;
+    const statusTailText = completed
+      ? "　終了"
+      : `　(${formatTime(Math.floor((timer.target - now) / 1000))})`;
     context.font = `${detailFont}px system-ui, sans-serif`;
-    const statusWidth = context.measureText(statusText).width;
+    const statusTargetWidth = context.measureText(targetText).width;
+    const statusWidth = statusTargetWidth + context.measureText(statusTailText).width;
     const cardWidth = contentWidth;
     const cardX = padding;
     const compactLine = width >= 440;
@@ -1774,20 +1775,26 @@ function renderMobilePipCanvas() {
     context.strokeRect(cardX + 0.5, y + 0.5, cardWidth - 1, rowHeight - 1);
 
     context.fillStyle = colors.subtext;
+    const drawStatus = (x, centerY) => {
+      context.fillText(targetText, x, centerY);
+      context.fillStyle = completed ? colors.subtext : colors.danger;
+      context.fillText(statusTailText, x + statusTargetWidth, centerY);
+      context.fillStyle = colors.subtext;
+    };
     if (compactLine) {
       context.font = `600 ${labelFont}px system-ui, sans-serif`;
       context.fillStyle = colors.text;
       context.fillText(compactLabel, labelX, y + rowHeight / 2);
       context.font = `${detailFont}px system-ui, sans-serif`;
       context.fillStyle = colors.subtext;
-      context.fillText(statusText, statusX, y + rowHeight / 2);
+      drawStatus(statusX, y + rowHeight / 2);
     } else {
       context.font = `600 ${labelFont}px system-ui, sans-serif`;
       context.fillStyle = colors.text;
       context.fillText(displayLabel, labelX, y + Math.min(23, rowHeight * 0.34));
       context.font = `${detailFont}px system-ui, sans-serif`;
       context.fillStyle = colors.subtext;
-      context.fillText(statusText, labelX, y + rowHeight * 0.72);
+      drawStatus(labelX, y + rowHeight * 0.72);
     }
   });
 
